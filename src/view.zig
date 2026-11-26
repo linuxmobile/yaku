@@ -108,9 +108,14 @@ const Tool = struct {
 };
 
 fn chromeButton(c: *ui.Context, label: []const u8, o: Tool, x: f32, y: f32) ui.Interaction {
+    const f = ui.motion.frame(c, .{
+        .hover = .{ .scale = 1.08 },
+        .press = .{ .scale = 0.92 },
+        .transition = .{ .tween = .{ .duration = 0.16, .ease = .ease_out } },
+    });
     var box = ui.div(c).fixed().offset(x, y).size(o.box, o.box).center().rounded(8).control()
         .tooltip(label, .{});
-    box = box.hover(c.theme.surface_hover.alpha(0.35));
+    box = box.hover(c.theme.surface_hover.alpha(0.35)).motion(f);
     const it = box.interaction();
     defer box.end();
     ui.access.describe(c, box.index, .{ .label = label });
@@ -148,14 +153,24 @@ fn paneIcon(c: *ui.Context, label: []const u8, o: Tool) ui.Interaction {
 fn providerButton(c: *ui.Context, s: *AppState, x: f32, y: f32, width: f32) ui.Interaction {
     const label = switch (s.cfg.provider) {
         .google => "Google",
-        .deepl_free, .deepl_pro => "DeepL",
+        .deepl_free => "DeepL",
+        .deepl_pro => "DeepL Pro",
     };
-    var box = ui.div(c).fixed().offset(x, y).w(width).h(30).center().rounded(8).control()
-        .tooltip("Change provider in Settings", .{});
-    box = box.hover(c.theme.surface_hover.alpha(0.35));
+    const f = ui.motion.frame(c, .{
+        .hover = .{ .scale = 1.03 },
+        .press = .{ .scale = 0.95 },
+        .transition = .{ .tween = .{ .duration = 0.16, .ease = .ease_out } },
+    });
+    var box = ui.div(c).fixed().offset(x, y).w(width).h(30).center().rounded(8)
+        .control().tooltip("Click to switch provider", .{});
+    box = box.hover(c.theme.surface_hover.alpha(0.35)).motion(f);
     const it = box.interaction();
     defer box.end();
-    ui.access.describe(c, box.index, .{ .label = "Change provider in Settings" });
+    ui.access.describe(c, box.index, .{
+        .label = "Provider",
+        .value = label,
+        .hint = "Click to switch",
+    });
     ui.text(c, label, .{ .size = 11, .color = c.theme.muted.alpha(0.82) });
     return it;
 }
@@ -166,9 +181,9 @@ fn topChrome(s: *AppState, c: *ui.Context, m: Metrics) void {
     if (chromeButton(c, "Settings", .{ .custom = art.logo, .size = 21, .box = side }, m.pad_x, y).clicked) {
         s.settings_open = true;
     }
-    const provider_w: f32 = 66;
+    const provider_w: f32 = 84;
     const right = @max(m.pad_x, c.size.w - m.pad_x - provider_w);
-    if (providerButton(c, s, right, y, provider_w).clicked) s.settings_open = true;
+    if (providerButton(c, s, right, y, provider_w).clicked) s.cycleProvider();
 }
 
 fn sourcePane(s: *AppState, c: *ui.Context, m: Metrics, pane_h: f32, pane_w: f32) void {

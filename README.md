@@ -15,6 +15,7 @@ type on the left, the translation appears on the right, Return pastes it.
   the clipboard — press Ctrl+V.
 - **Shift+Enter** inserts a line break. **Ctrl+,** opens Settings.
 - Providers: Google Translate's free endpoint, DeepL free API, DeepL Pro.
+  Click the chip at the top right to cycle them; Settings holds the DeepL key.
 - Themes: system, light, dark, Catppuccin, Tokyo Night, Nord, Gruvbox, plus
   your own files in `~/.config/yaku/themes/`.
 - No analytics, no provider SDKs, no background services. HTTP goes through

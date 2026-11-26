@@ -173,6 +173,13 @@ pub const AppState = struct {
         self.textChanged();
     }
 
+    /// The top chip steps through providers; full options stay in Settings.
+    pub fn cycleProvider(self: *AppState) void {
+        const next = (config.providerIndex(self.cfg.provider) + 1) % config.provider_count;
+        self.setProvider(config.providerAt(next));
+        self.saveSettings();
+    }
+
     pub fn setTheme(self: *AppState, name: []const u8) void {
         if (std.mem.eql(u8, self.cfg.theme, name)) return;
         self.cfg.set(allocator, .theme, name) catch return;

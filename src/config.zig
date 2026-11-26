@@ -4,6 +4,7 @@ const std = @import("std");
 const util = @import("util.zig");
 
 pub const Provider = enum { google, deepl_free, deepl_pro };
+pub const provider_count: usize = @backingInt(Provider.deepl_pro) + 1;
 
 pub fn providerName(p: Provider) []const u8 {
     return switch (p) {
