@@ -36,7 +36,7 @@ pub fn parseProvider(s: []const u8) ?Provider {
 
 pub const Config = struct {
     provider: Provider = .google,
-    /// Stored only in this file; never sent anywhere but the chosen provider.
+    /// Never written to disk; loaded from the keyring on Linux when available.
     api_key: []const u8 = "",
     source: []const u8 = "ES",
     target: []const u8 = "EN",
@@ -63,7 +63,6 @@ pub const Config = struct {
         if (util.value(text, "source")) |v| own(allocator, &cfg.source, &cfg.owns_source, v);
         if (util.value(text, "target")) |v| own(allocator, &cfg.target, &cfg.owns_target, v);
         if (util.value(text, "theme")) |v| own(allocator, &cfg.theme, &cfg.owns_theme, v);
-        if (util.value(text, "api_key")) |v| own(allocator, &cfg.api_key, &cfg.owns_api_key, v);
         cfg.debounce_ms = util.parseU64(text, "debounce_ms", cfg.debounce_ms);
         // Keep typing responsive even if a hand-edited file asks for minutes.
         if (cfg.debounce_ms > 2000) cfg.debounce_ms = 2000;
@@ -81,7 +80,7 @@ pub const Config = struct {
         self.owns_theme = false;
     }
 
-    /// Replaces one owned string. `field` must be one of the four settings.
+    /// Replaces one owned string. `field` must be one of the four string fields.
     pub fn set(self: *Config, allocator: std.mem.Allocator, field: Field, next: []const u8) !void {
         switch (field) {
             .api_key => {
@@ -122,7 +121,6 @@ pub const Config = struct {
         const body = try std.fmt.allocPrint(allocator,
             \\# Yaku settings — edit while the app is closed.
             \\provider = "{s}"
-            \\api_key = "{s}"
             \\source = "{s}"
             \\target = "{s}"
             \\theme = "{s}"
@@ -130,7 +128,6 @@ pub const Config = struct {
             \\
         , .{
             providerName(self.provider),
-            self.api_key,
             self.source,
             self.target,
             self.theme,
@@ -140,6 +137,18 @@ pub const Config = struct {
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = body });
     }
 };
+
+/// Old releases wrote the key here. Returns it once so it can be moved to the
+/// keyring; the next save rewrites the file without that field.
+pub fn legacyApiKey(io: std.Io, allocator: std.mem.Allocator) ?[]u8 {
+    const path = configPath(allocator) catch return null;
+    defer allocator.free(path);
+    const text = std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(64 * 1024)) catch return null;
+    defer allocator.free(text);
+    const value = util.value(text, "api_key") orelse return null;
+    if (value.len == 0) return null;
+    return allocator.dupe(u8, value) catch null;
+}
 
 fn own(allocator: std.mem.Allocator, slot: *[]const u8, flag: *bool, source: []const u8) void {
     const copy = allocator.dupe(u8, source) catch return;

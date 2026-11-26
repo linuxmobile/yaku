@@ -44,7 +44,7 @@ pub fn sheet(s: *AppState, c: *ui.Context) void {
             .password = true,
         });
         if (key.changed) s.setApiKey(s.key_buffer.text());
-        ui.text(c, "Stored locally in ~/.config/yaku/settings.toml", .{
+        ui.text(c, "Never in settings.toml; on Linux, saved in your system keyring.", .{
             .size = 10,
             .color = c.theme.muted,
             .wrap = true,

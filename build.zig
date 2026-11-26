@@ -17,6 +17,12 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &.{.{ .name = "nanoui", .module = nanoui }},
     });
+    if (target.result.os.tag == .linux) {
+        root.linkSystemLibrary("secret-1", .{});
+        root.linkSystemLibrary("gio-2.0", .{});
+        root.linkSystemLibrary("gobject-2.0", .{});
+        root.linkSystemLibrary("glib-2.0", .{});
+    }
     const exe = b.addExecutable(.{ .name = "yaku", .root_module = root });
     b.installArtifact(exe);
     b.installFile("yaku.desktop", "share/applications/yaku.desktop");
@@ -31,6 +37,12 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &.{.{ .name = "nanoui", .module = nanoui }},
     });
+    if (target.result.os.tag == .linux) {
+        test_module.linkSystemLibrary("secret-1", .{});
+        test_module.linkSystemLibrary("gio-2.0", .{});
+        test_module.linkSystemLibrary("gobject-2.0", .{});
+        test_module.linkSystemLibrary("glib-2.0", .{});
+    }
     const tests = b.addTest(.{ .root_module = test_module });
     const run_tests = b.addRunArtifact(tests);
     b.step("test", "Run parser and configuration tests").dependOn(&run_tests.step);

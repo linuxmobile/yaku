@@ -30,7 +30,9 @@ zig build test     # parser/config unit tests
 zig fmt --check src build.zig
 ```
 
-The framework is pinned to nanoui v0.14.12 in `build.zig.zon`.
+The framework is pinned to nanoui v0.14.12 in `build.zig.zon`. On Linux,
+building also needs libsecret's development package (`libsecret-1-dev` or
+equivalent) for keyring storage.
 
 ## Settings
 
@@ -38,7 +40,6 @@ Settings are kept in `~/.config/yaku/settings.toml`:
 
 ```toml
 provider = "Google (free)"
-api_key = ""
 source = "ES"
 target = "EN"
 theme = "catppuccin"
@@ -46,8 +47,11 @@ debounce_ms = 350
 ```
 
 The same languages can be changed in the window without opening Settings.
-The API key is only sent to the DeepL host selected by `provider`; Google's
-free endpoint needs none.
+On Linux the DeepL key is stored in the system keyring via libsecret, not in
+this file; an old plaintext key is moved there on first launch. Elsewhere, or
+if the keyring is unavailable, Yaku keeps the key only for the current
+session. The key is only sent to the DeepL host selected by `provider`;
+Google's free endpoint needs none.
 
 ## Custom themes
 
@@ -83,6 +87,7 @@ Missing keys inherit the default dark palette.
 | `src/view.zig` | two-pane translator view |
 | `src/settings.zig` | settings sheet |
 | `src/config.zig` | settings file and provider names |
+| `src/keyring.zig` | libsecret-backed DeepL key storage |
 | `src/theme.zig` | built-in palettes and custom theme catalog |
 | `src/providers.zig` | Google/DeepL HTTP requests and JSON decoding |
 | `src/languages.zig` | language names and per-provider codes |

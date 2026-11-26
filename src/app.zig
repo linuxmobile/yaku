@@ -4,6 +4,7 @@ const std = @import("std");
 const nanoui = @import("nanoui");
 const ui = nanoui.ui;
 const config = @import("config.zig");
+const keyring = @import("keyring.zig");
 const languages = @import("languages.zig");
 const theme = @import("theme.zig");
 const providers = @import("providers.zig");
@@ -42,7 +43,21 @@ pub const AppState = struct {
 
     pub fn init(process_init: std.process.Init) AppState {
         const io = process_init.io;
-        const cfg = config.Config.load(io, allocator);
+        var cfg = config.Config.load(io, allocator);
+        var key_warning = false;
+        if (config.legacyApiKey(io, allocator)) |old| {
+            defer allocator.free(old);
+            const stored = keyring.store(allocator, old);
+            cfg.set(allocator, .api_key, old) catch {};
+            if (stored) {
+                cfg.save(io, allocator) catch {};
+            } else {
+                key_warning = true;
+            }
+        } else if (keyring.load(allocator)) |key| {
+            defer allocator.free(key);
+            cfg.set(allocator, .api_key, key) catch {};
+        }
         const themes = theme.Catalog.init(io, allocator);
         var s = AppState{
             .io = io,
@@ -52,6 +67,7 @@ pub const AppState = struct {
         };
         s.syncFromConfig();
         _ = s.key_buffer.replace(0, 0, cfg.api_key);
+        if (key_warning) s.setStatus(.failed, "Could not move the API key to the keyring");
         s.source.focus();
         return s;
     }
@@ -71,7 +87,10 @@ pub const AppState = struct {
         const was_open = self.settings_open;
         view_mod.draw(self, c);
         // The sheet's close button writes `settings_open` while it is drawn.
-        if (was_open and !self.settings_open) self.saveSettings();
+        if (was_open and !self.settings_open) {
+            self.saveSettings();
+            self.persistKey();
+        }
     }
 
     pub fn statusText(self: *const AppState) []const u8 {
@@ -162,7 +181,13 @@ pub const AppState = struct {
 
     pub fn setApiKey(self: *AppState, key: []const u8) void {
         if (std.mem.eql(u8, self.cfg.api_key, key)) return;
-        self.cfg.set(allocator, .api_key, key) catch return;
+        self.cfg.set(allocator, .api_key, key) catch {};
+    }
+
+    fn persistKey(self: *AppState) void {
+        if (!keyring.store(allocator, self.cfg.api_key)) {
+            self.setStatus(.failed, "Keyring unavailable — key not saved");
+        }
     }
 
     pub fn setProvider(self: *AppState, p: config.Provider) void {
