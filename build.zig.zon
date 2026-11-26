@@ -1,0 +1,20 @@
+.{
+    .name = .yaku,
+    .version = "0.1.0",
+    .fingerprint = 0xd800a6c2387d024d,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .nanoui = .{
+            .url = "git+https://github.com/justrach/nanoui#v0.14.12",
+            .hash = "nanoui-0.14.12-we0KMSElZAD98FuDS64AOqDfuza1clLRLoPdeUIdZKfv",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "yaku.desktop",
+        "src",
+        "AGENTS.md",
+        "README.md",
+    },
+}

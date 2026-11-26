@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Yaku
+Comment=A quiet two-pane translator
+Exec=yaku
+Icon=yaku
+Terminal=false
+Categories=Utility;Translation;
+StartupWMClass=yaku
