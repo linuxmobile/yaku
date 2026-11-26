@@ -21,11 +21,12 @@ fn keystroke(text: []const u8, io: std.Io, env: *const std.process.Environ.Map) 
     if (builtin.os.tag == .linux) {
         if (util.env("WAYLAND_DISPLAY") != null) {
             // wtype sends to whoever is focused, which is still Yaku on Enter.
-            // Focus the app the user came from, then type the result: many
-            // terminal emulators ignore synthetic Ctrl+V, but they all accept
-            // the characters themselves. The clipboard still holds the text
-            // as a fallback.
-            _ = run(io, env, &.{ "umbriel", "msg", "window-focus-previous" });
+            // window-focus-last restores the window the user came from;
+            // window-focus-previous means the previous window in layout order,
+            // which is often the terminal that launched Yaku. Never type into
+            // Yaku itself if the focus change fails: the clipboard holds the
+            // text as a fallback.
+            if (!run(io, env, &.{ "umbriel", "msg", "window-focus-last" })) return false;
             return run(io, env, &.{ "wtype", "--", text });
         }
         return run(io, env, &.{ "xdotool", "type", "--clearmodifiers", "--", text });

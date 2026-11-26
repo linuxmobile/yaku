@@ -9,7 +9,7 @@ type on the left, the translation appears on the right, Return pastes it.
 - Translates while you type (350 ms debounce by default; stale replies are
   dropped by request sequence number).
 - **Return** copies the result and attempts a paste. On Linux it refocuses
-  the previous window (`umbriel`) and types with `wtype` on Wayland or
+  the previously focused window (`umbriel`) and types with `wtype` on Wayland or
   `xdotool` on X11; on macOS it sends Cmd+V via `osascript` (needs
   Accessibility permission). If no tool is available, the result is still on
   the clipboard — press Ctrl+V.
