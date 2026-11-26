@@ -86,7 +86,7 @@ fn deepl(
         return;
     };
     defer allocator.free(url);
-    const auth = std.fmt.allocPrint(allocator, "DeepLAuthKey {s}", .{req.api_key}) catch {
+    const auth = std.fmt.allocPrint(allocator, "DeepL-Auth-Key {s}", .{req.api_key}) catch {
         done(ctx, .{ .err = "Out of memory" });
         return;
     };
@@ -121,9 +121,25 @@ fn usable(ctx: anytype, res: nanoui.http.Response) bool {
         return false;
     }
     if (res.status < 200 or res.status >= 300) {
-        var buffer: [96]u8 = undefined;
-        const message = std.fmt.bufPrint(&buffer, "HTTP {d} — check the provider and API key", .{res.status}) catch "HTTP error";
-        ctx.onProviderOutcome(.{ .err = message });
+        var buffer: [120]u8 = undefined;
+        var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+        defer arena.deinit();
+        var detail: []const u8 = "";
+        if (std.json.parseFromSliceLeaky(std.json.Value, arena.allocator(), res.body, .{})) |parsed| {
+            if (parsed == .object) {
+                if (parsed.object.get("message")) |v| {
+                    if (v == .string) detail = v.string;
+                }
+            }
+        } else |_| {}
+        if (detail.len == 0) {
+            detail = std.fmt.bufPrint(&buffer, "HTTP {d} — check the provider and API key", .{res.status}) catch "HTTP error";
+        } else {
+            const n = @min(detail.len, buffer.len);
+            @memcpy(buffer[0..n], detail[0..n]);
+            detail = buffer[0..n];
+        }
+        ctx.onProviderOutcome(.{ .err = detail });
         return false;
     }
     return true;
