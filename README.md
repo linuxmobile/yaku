@@ -80,17 +80,17 @@ Missing keys inherit the default dark palette.
 
 ## Layout
 
-| File | Responsibility |
-|------|----------------|
-| `src/main.zig` | entry point and window |
-| `src/app.zig` | state, debounce timers, stale-reply filtering |
-| `src/view.zig` | two-pane translator view |
-| `src/settings.zig` | settings sheet |
-| `src/config.zig` | settings file and provider names |
-| `src/keyring.zig` | libsecret-backed DeepL key storage |
-| `src/theme.zig` | built-in palettes and custom theme catalog |
-| `src/providers.zig` | Google/DeepL HTTP requests and JSON decoding |
-| `src/languages.zig` | language names and per-provider codes |
-| `src/util.zig` | flat `key = value` parsing |
-| `src/paste.zig` | clipboard and best-effort keystroke injection |
-| `src/art.zig` | SVG marks used by the window chrome and background |
+| File                | Responsibility                                     |
+| ------------------- | -------------------------------------------------- |
+| `src/main.zig`      | entry point and window                             |
+| `src/app.zig`       | state, debounce timers, stale-reply filtering      |
+| `src/view.zig`      | two-pane translator view                           |
+| `src/settings.zig`  | settings sheet                                     |
+| `src/config.zig`    | settings file and provider names                   |
+| `src/keyring.zig`   | libsecret-backed DeepL key storage                 |
+| `src/theme.zig`     | built-in palettes and custom theme catalog         |
+| `src/providers.zig` | Google/DeepL HTTP requests and JSON decoding       |
+| `src/languages.zig` | language names and per-provider codes              |
+| `src/util.zig`      | flat `key = value` parsing                         |
+| `src/paste.zig`     | clipboard and best-effort keystroke injection      |
+| `src/art.zig`       | SVG marks used by the window chrome and background |
