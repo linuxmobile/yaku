@@ -87,30 +87,3 @@ shadow = "#000000"
 
 Select `forest` under Settings → Theme. Missing keys inherit the default dark
 palette.
-
-## Layout
-
-| File                | Responsibility                                     |
-| ------------------- | -------------------------------------------------- |
-| `src/main.zig`      | entry point and window                             |
-| `src/app.zig`       | state, debounce timers, stale-reply filtering      |
-| `src/view.zig`      | two-pane translator view                           |
-| `src/settings.zig`  | settings sheet                                     |
-| `src/config.zig`    | settings file and provider names                   |
-| `src/keyring.zig`   | libsecret-backed DeepL key storage                 |
-| `src/theme.zig`     | built-in palettes and custom theme catalog         |
-| `src/providers.zig` | Google/DeepL HTTP requests and JSON decoding       |
-| `src/languages.zig` | language names and per-provider codes              |
-| `src/util.zig`      | flat `key = value` parsing                         |
-| `src/paste.zig`     | clipboard and best-effort keystroke injection      |
-| `src/art.zig`       | SVG marks used by the window chrome and background |
-
-## Design notes
-
-- Provider state lives in `AppState`; the view is a pure function of it.
-- Timers belong to nanoui's `App.after` and cannot be cancelled. Stale replies
-  are therefore ignored by sequence number, never by cancelling a timer.
-- Every source file stays under 600 lines. When one grows, it is split by
-  responsibility, not by convenience.
-- The quiet is deliberate: no translate button, no spinners that demand
-  attention, no history to maintain.
