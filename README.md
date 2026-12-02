@@ -7,6 +7,8 @@ word for another, but the small act of carrying sense across a gap. Two panes
 hold the two shores. Nothing crosses between them except a pause of 350 ms, and
 then the meaning arrives, already at rest.
 
+<img width="961" height="615" alt="image" src="https://github.com/user-attachments/assets/03614f51-be6e-4979-8edf-fb6361f8c1a0" />
+
 Yaku is a native translator built with [Zig 0.17](https://ziglang.org/) and
 [nanoui](https://github.com/justrach/nanoui/). Type on the left. The translation
 settles on the right. Press **Return**, and it returns to the window you came
